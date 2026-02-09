@@ -112,7 +112,7 @@
             <!-- Actions -->
             <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
                 <button type="submit" :disabled="saving"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white px-8 py-3.5 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5 disabled:hover:translate-y-0">
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white px-8 py-3.5 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5 disabled:hover:translate-y-0">
                     <svg v-if="saving" class="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none"
                         viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
@@ -129,12 +129,18 @@
                 </NuxtLink>
             </div>
         </form>
+
+        <!-- Error Modal -->
+        <Modal v-model:show="showErrorModal" type="danger" title="Gagal Menyimpan"
+            message="Terjadi kesalahan saat menyimpan berita. Silakan coba lagi." confirm-text="OK"
+            :show-cancel="false" />
     </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware: 'auth'
 })
 
 const route = useRoute()
@@ -142,6 +148,7 @@ const router = useRouter()
 const supabase = useSupabaseClient()
 
 const isNew = computed(() => route.params.id === 'baru')
+const showErrorModal = ref(false)
 const saving = ref(false)
 const tagsInput = ref('')
 
@@ -176,19 +183,20 @@ onMounted(async () => {
         const { data } = await supabase
             .from('desaweb_berita')
             .select('*')
-            .eq('id', route.params.id)
+            .eq('id', route.params.id as string)
             .single()
 
         if (data) {
+            const item = data as any
             form.value = {
-                title: data.title,
-                slug: data.slug,
-                category: data.category,
-                excerpt: data.excerpt || '',
-                content: data.content,
-                is_published: data.is_published
+                title: item.title,
+                slug: item.slug,
+                category: item.category,
+                excerpt: item.excerpt || '',
+                content: item.content,
+                is_published: item.is_published
             }
-            tagsInput.value = data.tags?.join(', ') || ''
+            tagsInput.value = item.tags?.join(', ') || ''
         }
     }
 })
@@ -206,13 +214,14 @@ const saveData = async () => {
 
     try {
         if (isNew.value) {
-            await supabase.from('desaweb_berita').insert([payload])
+            await supabase.from('desaweb_berita').insert([payload] as any)
         } else {
-            await supabase.from('desaweb_berita').update(payload).eq('id', route.params.id)
+            // @ts-expect-error Supabase types not generated
+            await supabase.from('desaweb_berita').update(payload as any).eq('id', route.params.id as string)
         }
         router.push('/admin/berita')
     } catch (error) {
-        alert('Gagal menyimpan. Silakan coba lagi.')
+        showErrorModal.value = true
     }
 
     saving.value = false

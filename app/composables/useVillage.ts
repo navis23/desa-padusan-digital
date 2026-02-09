@@ -14,7 +14,7 @@ export const useVillage = () => {
             console.error('Error fetching info:', error)
             return null
         }
-        return data?.value
+        return (data as any)?.value
     }
 
     const getAllInfo = async () => {
@@ -107,7 +107,7 @@ export const useVillage = () => {
     }) => {
         const { data, error } = await supabase
             .from('desaweb_pesan_kontak')
-            .insert([message])
+            .insert([message] as any)
             .select()
             .single()
 

@@ -27,7 +27,7 @@ export const useApbdes = () => {
             console.error('Error fetching available years:', error)
             return []
         }
-        return data?.map(d => d.tahun) || []
+        return (data as any[])?.map((d: any) => d.tahun) || []
     }
 
     const getPendapatan = async (tahunId: string) => {
@@ -76,13 +76,13 @@ export const useApbdes = () => {
         if (!tahunData) return null
 
         const [pendapatan, belanja, pembiayaan] = await Promise.all([
-            getPendapatan(tahunData.id),
-            getBelanja(tahunData.id),
-            getPembiayaan(tahunData.id)
+            getPendapatan((tahunData as any).id),
+            getBelanja((tahunData as any).id),
+            getPembiayaan((tahunData as any).id)
         ])
 
         return {
-            ...tahunData,
+            ...(tahunData as any),
             pendapatan: {
                 pades: pendapatan.filter((p: any) => p.kategori === 'pades'),
                 transfer: pendapatan.filter((p: any) => p.kategori === 'transfer'),

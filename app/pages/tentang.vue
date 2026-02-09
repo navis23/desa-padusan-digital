@@ -1,7 +1,7 @@
 <template>
     <div>
         <!-- Hero Section -->
-        <section class="relative py-20 bg-gradient-to-br from-emerald-50 via-white to-teal-50 overflow-hidden">
+        <section class="relative py-20 bg-linear-to-br from-emerald-50 via-white to-teal-50 overflow-hidden">
             <div
                 class="absolute top-0 right-0 w-96 h-96 bg-emerald-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
             </div>
@@ -29,7 +29,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                     <div class="relative">
                         <div
-                            class="aspect-[4/5] bg-gradient-to-br from-emerald-100 to-teal-100 rounded-3xl overflow-hidden">
+                            class="aspect-[4/5] bg-linear-to-br from-emerald-100 to-teal-100 rounded-3xl overflow-hidden">
                             <div class="absolute inset-0 flex items-center justify-center text-emerald-300">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"
@@ -93,7 +93,7 @@
                                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">4,523</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ totalPenduduk }}</div>
                         <div class="text-gray-500 text-sm">Total Penduduk</div>
                     </div>
                     <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
@@ -106,7 +106,7 @@
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">2,287</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ lakilaki }}</div>
                         <div class="text-gray-500 text-sm">Laki-laki</div>
                     </div>
                     <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
@@ -118,7 +118,7 @@
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">2,236</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ perempuan }}</div>
                         <div class="text-gray-500 text-sm">Perempuan</div>
                     </div>
                     <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
@@ -130,7 +130,7 @@
                                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">1,245</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ kepalaKeluarga }}</div>
                         <div class="text-gray-500 text-sm">Kepala Keluarga</div>
                     </div>
                 </div>
@@ -141,7 +141,7 @@
         <section class="py-16 bg-white">
             <div class="container mx-auto px-4">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-8 text-white">
+                    <div class="bg-linear-to-br from-emerald-500 to-teal-600 rounded-3xl p-8 text-white">
                         <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mb-6">
                             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -153,8 +153,7 @@
                         </div>
                         <h3 class="text-2xl font-bold mb-4">Visi</h3>
                         <p class="text-white/90 text-lg leading-relaxed">
-                            "Terwujudnya Desa yang Maju, Mandiri, Sejahtera, dan Berbudaya melalui Pembangunan yang
-                            Berkelanjutan"
+                            "{{ visi }}"
                         </p>
                     </div>
                     <div class="bg-gray-50 rounded-3xl p-8">
@@ -169,25 +168,11 @@
                         </div>
                         <h3 class="text-2xl font-bold text-gray-900 mb-4">Misi</h3>
                         <ul class="space-y-3 text-gray-600">
-                            <li class="flex items-start gap-3">
+                            <li v-for="(item, index) in misi" :key="index" class="flex items-start gap-3">
                                 <span
-                                    class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">1</span>
-                                Meningkatkan kualitas pelayanan publik yang transparan dan akuntabel
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <span
-                                    class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">2</span>
-                                Mengembangkan potensi ekonomi lokal berbasis pertanian dan pariwisata
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <span
-                                    class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">3</span>
-                                Membangun infrastruktur desa yang berkualitas dan merata
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <span
-                                    class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">4</span>
-                                Melestarikan budaya dan kearifan lokal
+                                    class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">{{
+                                    index + 1 }}</span>
+                                {{ item }}
                             </li>
                         </ul>
                     </div>
@@ -206,7 +191,7 @@
                     <div v-for="(official, index) in officials" :key="index"
                         class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100 hover:shadow-lg hover:border-emerald-100 transition-all duration-300">
                         <div
-                            class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center">
+                            class="w-20 h-20 mx-auto mb-4 rounded-full bg-linear-to-br from-emerald-100 to-teal-100 flex items-center justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" class="text-emerald-500">
@@ -214,8 +199,8 @@
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </div>
-                        <div class="font-bold text-gray-900 mb-1">{{ official.name }}</div>
-                        <div class="text-emerald-600 text-sm font-medium">{{ official.position }}</div>
+                        <div class="font-bold text-gray-900 mb-1">{{ official.nama }}</div>
+                        <div class="text-emerald-600 text-sm font-medium">{{ official.jabatan }}</div>
                     </div>
                 </div>
             </div>
@@ -229,11 +214,50 @@ useSeoMeta({
     description: 'Profil lengkap desa, visi misi, struktur organisasi, dan statistik kependudukan desa kami.'
 })
 
-const officials = [
-    { name: 'H. Ahmad Sudrajat', position: 'Kepala Desa' },
-    { name: 'Siti Aminah', position: 'Sekretaris Desa' },
-    { name: 'Budi Santoso', position: 'Kaur Keuangan' },
-    { name: 'Sri Wahyuni', position: 'Kaur Perencanaan' },
-    { name: 'Andi Prasetyo', position: 'Kaur Umum' },
-]
+// Use cached composables for database data
+const { data: cachedInfo, fetch: fetchInfo } = useCachedVillageInfo()
+const { data: cachedOfficials, fetch: fetchOfficials } = useCachedOfficials()
+
+// Fetch data on mount (will use cache if available)
+const villageInfo = ref<Record<string, string>>({})
+const officials = ref<Array<{ nama: string; jabatan: string; foto_url?: string }>>([])
+const loading = ref(true)
+
+onMounted(async () => {
+    const [info, officialsData] = await Promise.all([
+        fetchInfo(),
+        fetchOfficials()
+    ])
+
+    villageInfo.value = info || {}
+    officials.value = (officialsData || []).map((o: any) => ({
+        nama: o.nama,
+        jabatan: o.jabatan,
+        foto_url: o.foto_url
+    }))
+    loading.value = false
+})
+
+// Computed properties for template
+const visi = computed(() => villageInfo.value.visi || 'Terwujudnya Desa yang Maju, Mandiri, Sejahtera, dan Berbudaya melalui Pembangunan yang Berkelanjutan')
+const misi = computed(() => {
+    const misiText = villageInfo.value.misi || ''
+    if (!misiText) return [
+        'Meningkatkan kualitas pelayanan publik yang transparan dan akuntabel',
+        'Mengembangkan potensi ekonomi lokal berbasis pertanian dan pariwisata',
+        'Membangun infrastruktur desa yang berkualitas dan merata',
+        'Melestarikan budaya dan kearifan lokal'
+    ]
+    // Parse misi if it's numbered (1. xxx 2. xxx format)
+    return misiText.split(/\d+\.\s*/).filter(Boolean).map((m: string) => m.trim())
+})
+
+const sambutan = computed(() => villageInfo.value.sambutan || '')
+const kepalaDesa = computed(() => villageInfo.value.kepala_desa || 'Kepala Desa')
+
+// Population stats
+const totalPenduduk = computed(() => villageInfo.value.jumlah_penduduk || '4,523')
+const lakilaki = computed(() => villageInfo.value.jumlah_laki || '2,287')
+const perempuan = computed(() => villageInfo.value.jumlah_perempuan || '2,236')
+const kepalaKeluarga = computed(() => villageInfo.value.jumlah_kk || '1,245')
 </script>

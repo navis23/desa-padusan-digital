@@ -2,7 +2,7 @@
     <div>
         <!-- Loading State -->
         <div v-if="pending"
-            class="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-emerald-50">
+            class="min-h-screen flex items-center justify-center bg-linear-to-br from-amber-50 via-white to-emerald-50">
             <div class="text-center">
                 <div
                     class="w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4">
@@ -13,7 +13,7 @@
 
         <!-- Error State -->
         <div v-else-if="!potensi"
-            class="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-white to-emerald-50">
+            class="min-h-screen flex items-center justify-center bg-linear-to-br from-amber-50 via-white to-emerald-50">
             <div class="text-center max-w-md mx-auto px-4">
                 <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-gray-400" fill="none"
@@ -41,7 +41,7 @@
             <!-- Hero Section -->
             <section class="relative pt-28 pb-20 overflow-hidden">
                 <!-- Dynamic Background -->
-                <div :class="['absolute inset-0 bg-gradient-to-br', potensi.gradient_class]"></div>
+                <div :class="['absolute inset-0 bg-linear-to-br', potensi.gradient_class]"></div>
                 <div class="absolute inset-0 bg-black/30"></div>
 
                 <!-- Pattern Overlay -->
@@ -97,7 +97,7 @@
                             <div v-for="(stat, index) in parsedStats" :key="index"
                                 class="bg-white rounded-2xl p-6 shadow-xl border border-gray-100 text-center hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
                                 <div
-                                    class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-2">
+                                    class="text-3xl md:text-4xl font-bold bg-linear-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-2">
                                     {{ stat.value }}
                                 </div>
                                 <div class="text-sm text-gray-500 font-medium">{{ stat.label }}</div>
@@ -134,7 +134,7 @@
             </section>
 
             <!-- Gallery Section -->
-            <section class="py-20 bg-gradient-to-br from-gray-50 to-slate-100">
+            <section class="py-20 bg-linear-to-br from-gray-50 to-slate-100">
                 <div class="container mx-auto px-4">
                     <div class="text-center mb-12">
                         <span
@@ -148,7 +148,7 @@
                                 i === 1 ? 'col-span-2 row-span-2' : ''
                             ]">
                                 <div
-                                    :class="['w-full h-full bg-gradient-to-br flex items-center justify-center', potensi.gradient_class, i === 1 ? 'min-h-64' : 'aspect-square']">
+                                    :class="['w-full h-full bg-linear-to-br flex items-center justify-center', potensi.gradient_class, i === 1 ? 'min-h-64' : 'aspect-square']">
                                     <svg xmlns="http://www.w3.org/2000/svg" :width="i === 1 ? 64 : 48"
                                         :height="i === 1 ? 64 : 48" viewBox="0 0 24 24" fill="none"
                                         stroke="currentColor" stroke-width="1" class="text-white/40">
@@ -168,7 +168,7 @@
                 <div class="container mx-auto px-4">
                     <div class="max-w-4xl mx-auto">
                         <div
-                            :class="['rounded-3xl p-10 md:p-14 text-center bg-gradient-to-br', potensi.gradient_class]">
+                            :class="['rounded-3xl p-10 md:p-14 text-center bg-linear-to-br', potensi.gradient_class]">
                             <div class="max-w-2xl mx-auto">
                                 <h3 class="text-3xl md:text-4xl font-bold text-white mb-4 drop-shadow-lg">Tertarik untuk
                                     Mengunjungi?</h3>
@@ -204,7 +204,7 @@
             </section>
 
             <!-- Related Potensi -->
-            <section v-if="relatedPotensi.length" class="py-20 bg-gradient-to-br from-gray-50 to-slate-100">
+            <section v-if="relatedPotensi.length" class="py-20 bg-linear-to-br from-gray-50 to-slate-100">
                 <div class="container mx-auto px-4">
                     <div class="text-center mb-12">
                         <span class="text-emerald-600 font-semibold text-sm uppercase tracking-wider">Jelajahi
@@ -216,7 +216,7 @@
                             class="group">
                             <div
                                 class="bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-emerald-200 shadow-sm hover:shadow-xl transition-all duration-300 h-full">
-                                <div :class="['h-48 bg-gradient-to-br relative overflow-hidden', item.gradient_class]">
+                                <div :class="['h-48 bg-linear-to-br relative overflow-hidden', item.gradient_class]">
                                     <div class="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition"></div>
                                     <div class="absolute bottom-4 left-4">
                                         <span

@@ -38,6 +38,24 @@
                     </svg>
                     Lihat Website
                 </NuxtLink>
+
+                <!-- User Menu -->
+                <div class="flex items-center gap-3 ml-2 pl-4 border-l border-slate-200">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-sm font-medium text-slate-700">{{ user?.email }}</div>
+                        <div class="text-xs text-slate-500">Administrator</div>
+                    </div>
+                    <button @click="handleLogout"
+                        class="flex items-center gap-2 px-3 py-2 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 font-medium rounded-xl transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -163,7 +181,15 @@
 
 <script setup lang="ts">
 const route = useRoute()
+const router = useRouter()
+const supabase = useSupabaseClient()
+const user = useSupabaseUser()
 const sidebarOpen = ref(false)
+
+const handleLogout = async () => {
+    await supabase.auth.signOut()
+    router.push('/admin/login')
+}
 
 const isActive = (path: string) => {
     if (path === '/admin') return route.path === '/admin'

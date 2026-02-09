@@ -2,7 +2,7 @@
     <div>
         <!-- Loading State -->
         <div v-if="pending"
-            class="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-white to-orange-50">
+            class="min-h-screen flex items-center justify-center bg-linear-to-br from-rose-50 via-white to-orange-50">
             <div class="text-center">
                 <div
                     class="w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto mb-4">
@@ -13,7 +13,7 @@
 
         <!-- Error State -->
         <div v-else-if="!article"
-            class="min-h-screen flex items-center justify-center bg-gradient-to-br from-rose-50 via-white to-orange-50">
+            class="min-h-screen flex items-center justify-center bg-linear-to-br from-rose-50 via-white to-orange-50">
             <div class="text-center max-w-md mx-auto px-4">
                 <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-gray-400" fill="none"
@@ -41,7 +41,7 @@
             <!-- Article Header -->
             <section class="relative pt-28 pb-16 overflow-hidden">
                 <!-- Background -->
-                <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900"></div>
+                <div class="absolute inset-0 bg-linear-to-br from-slate-900 via-slate-800 to-emerald-900"></div>
                 <div class="absolute inset-0 opacity-20"
                     style="background-image: url('data:image/svg+xml,%3Csvg width=&quot;60&quot; height=&quot;60&quot; viewBox=&quot;0 0 60 60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cg fill=&quot;none&quot; fill-rule=&quot;evenodd&quot;%3E%3Cg fill=&quot;%239C92AC&quot; fill-opacity=&quot;0.15&quot;%3E%3Cpath d=&quot;M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z&quot;/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')">
                 </div>
@@ -102,7 +102,7 @@
                         <div
                             class="flex items-center gap-4 p-4 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 inline-flex">
                             <div
-                                class="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white text-xl font-bold shadow-lg">
+                                class="w-14 h-14 rounded-full bg-linear-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white text-xl font-bold shadow-lg">
                                 {{ article.author?.charAt(0) || 'A' }}
                             </div>
                             <div>
@@ -119,11 +119,11 @@
                 <div class="container mx-auto px-4">
                     <div class="max-w-5xl mx-auto">
                         <div
-                            class="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+                            class="aspect-video bg-linear-to-br from-gray-100 to-gray-200 rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                             <img v-if="article.image_url" :src="article.image_url" :alt="article.title"
                                 class="w-full h-full object-cover">
                             <div v-else
-                                class="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-100">
+                                class="w-full h-full flex items-center justify-center bg-linear-to-br from-emerald-50 to-teal-100">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="1" class="text-emerald-300">
                                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -158,14 +158,14 @@
                             <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Tags</h4>
                             <div class="flex flex-wrap gap-2">
                                 <span v-for="tag in article.tags" :key="tag"
-                                    class="px-4 py-2 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 text-sm font-medium border border-emerald-100 hover:from-emerald-100 hover:to-teal-100 transition cursor-pointer">
+                                    class="px-4 py-2 rounded-full bg-linear-to-r from-emerald-50 to-teal-50 text-emerald-700 text-sm font-medium border border-emerald-100 hover:from-emerald-100 hover:to-teal-100 transition cursor-pointer">
                                     #{{ tag }}
                                 </span>
                             </div>
                         </div>
 
                         <!-- Share Section -->
-                        <div class="mt-10 p-8 bg-gradient-to-br from-slate-50 to-gray-100 rounded-3xl">
+                        <div class="mt-10 p-8 bg-linear-to-br from-slate-50 to-gray-100 rounded-3xl">
                             <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
                                 <div>
                                     <h4 class="font-bold text-gray-900 mb-1">Bagikan Artikel Ini</h4>
@@ -207,7 +207,7 @@
             </section>
 
             <!-- Related News -->
-            <section v-if="relatedNews.length" class="py-20 bg-gradient-to-br from-gray-50 to-slate-100">
+            <section v-if="relatedNews.length" class="py-20 bg-linear-to-br from-gray-50 to-slate-100">
                 <div class="container mx-auto px-4">
                     <div class="text-center mb-12">
                         <span class="text-emerald-600 font-semibold text-sm uppercase tracking-wider">Baca Juga</span>
@@ -218,9 +218,9 @@
                             <div
                                 class="bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-emerald-200 shadow-sm hover:shadow-xl transition-all duration-300 h-full">
                                 <div
-                                    class="h-48 bg-gradient-to-br from-emerald-100 to-teal-100 relative overflow-hidden">
+                                    class="h-48 bg-linear-to-br from-emerald-100 to-teal-100 relative overflow-hidden">
                                     <div
-                                        class="absolute inset-0 bg-gradient-to-br from-emerald-400/20 to-teal-500/20 group-hover:scale-110 transition-transform duration-500">
+                                        class="absolute inset-0 bg-linear-to-br from-emerald-400/20 to-teal-500/20 group-hover:scale-110 transition-transform duration-500">
                                     </div>
                                     <div
                                         class="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-800">

@@ -1,7 +1,7 @@
 <template>
     <div>
         <!-- Hero Section -->
-        <section class="relative py-20 bg-gradient-to-br from-teal-50 via-white to-emerald-50 overflow-hidden">
+        <section class="relative py-20 bg-linear-to-br from-teal-50 via-white to-emerald-50 overflow-hidden">
             <div
                 class="absolute top-0 right-0 w-96 h-96 bg-teal-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
             </div>
@@ -145,15 +145,25 @@
                                     class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all resize-none"
                                     placeholder="Tuliskan pesan Anda..."></textarea>
                             </div>
-                            <button type="submit"
-                                class="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-500/20">
-                                Kirim Pesan
+                            <button type="submit" :disabled="loading"
+                                class="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-500/20 disabled:bg-emerald-400">
+                                {{ loading ? 'Mengirim...' : 'Kirim Pesan' }}
                             </button>
                         </form>
                     </div>
                 </div>
             </div>
         </section>
+
+        <!-- Success Modal -->
+        <Modal v-model:show="showSuccessModal" type="success" title="Pesan Terkirim"
+            message="Terima kasih! Pesan Anda telah terkirim dan akan segera kami proses." confirm-text="OK"
+            :show-cancel="false" />
+
+        <!-- Error Modal -->
+        <Modal v-model:show="showErrorModal" type="danger" title="Gagal Mengirim"
+            message="Terjadi kesalahan saat mengirim pesan. Silakan coba lagi." confirm-text="OK"
+            :show-cancel="false" />
 
         <!-- Map Section -->
         <section class="py-16 bg-gray-50">
@@ -181,10 +191,16 @@
 </template>
 
 <script setup lang="ts">
+const supabase = useSupabaseClient()
+
 useSeoMeta({
     title: 'Kontak - Desa Digital',
     description: 'Hubungi kami untuk informasi, saran, atau pengaduan. Temukan alamat, telepon, dan jam operasional kantor desa.'
 })
+
+const loading = ref(false)
+const showSuccessModal = ref(false)
+const showErrorModal = ref(false)
 
 const form = reactive({
     name: '',
@@ -194,9 +210,35 @@ const form = reactive({
     message: ''
 })
 
-const submitForm = () => {
-    // Handle form submission
-    console.log('Form submitted:', form)
-    alert('Pesan Anda telah terkirim. Terima kasih!')
+const submitForm = async () => {
+    loading.value = true
+
+    try {
+        const { error } = await supabase
+            .from('desaweb_pesan_kontak')
+            .insert([{
+                nama: form.name,
+                email: form.email,
+                subjek: form.category ? `[${form.category.toUpperCase()}] Pesan dari ${form.name}` : `Pesan dari ${form.name}`,
+                pesan: form.message,
+                is_read: false
+            }] as any)
+
+        if (error) throw error
+
+        // Reset form on success
+        form.name = ''
+        form.phone = ''
+        form.email = ''
+        form.category = ''
+        form.message = ''
+
+        showSuccessModal.value = true
+    } catch (err) {
+        console.error('Error submitting form:', err)
+        showErrorModal.value = true
+    }
+
+    loading.value = false
 }
 </script>

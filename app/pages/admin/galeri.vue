@@ -7,7 +7,7 @@
                 <p class="text-slate-500 mt-1">Kelola foto dokumentasi kegiatan desa</p>
             </div>
             <button @click="openModal()"
-                class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5">
+                class="inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2.5">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -44,7 +44,7 @@
                 <img v-if="item.image_url" :src="item.image_url" :alt="item.title"
                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                 <div v-else
-                    class="w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-100 to-teal-100">
+                    class="w-full h-full flex items-center justify-center bg-linear-to-br from-emerald-100 to-teal-100">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="1" class="text-emerald-300">
                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -53,7 +53,7 @@
                     </svg>
                 </div>
                 <div
-                    class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-4">
+                    class="absolute inset-0 bg-linear-to-t from-slate-900/80 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-4">
                     <div class="text-white font-medium truncate mb-1">{{ item.title }}</div>
                     <div class="text-white/70 text-sm">{{ item.category || 'Umum' }}</div>
                     <div class="flex gap-2 mt-3">
@@ -159,7 +159,7 @@
                         </div>
                         <div class="flex gap-3 pt-4">
                             <button type="submit" :disabled="saving"
-                                class="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white py-3.5 rounded-xl font-semibold transition">
+                                class="flex-1 inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white py-3.5 rounded-xl font-semibold transition">
                                 {{ saving ? 'Menyimpan...' : 'Simpan' }}
                             </button>
                             <button type="button" @click="showModal = false"
@@ -171,18 +171,25 @@
                 </div>
             </div>
         </Teleport>
+        <!-- Delete Confirmation Modal -->
+        <Modal v-model:show="showDeleteModal" type="danger" title="Hapus Foto"
+            message="Apakah Anda yakin ingin menghapus foto ini? Tindakan ini tidak dapat dibatalkan."
+            confirm-text="Hapus" cancel-text="Batal" @confirm="confirmDelete" />
     </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware: 'auth'
 })
 
 const supabase = useSupabaseClient()
 const loading = ref(true)
 const saving = ref(false)
 const showModal = ref(false)
+const showDeleteModal = ref(false)
+const deleteTargetId = ref<string | null>(null)
 const editingId = ref<string | null>(null)
 const items = ref<any[]>([])
 
@@ -222,9 +229,10 @@ const saveItem = async () => {
     saving.value = true
 
     if (editingId.value) {
-        await supabase.from('desaweb_galeri').update(form.value).eq('id', editingId.value)
+        // @ts-expect-error Supabase types not generated
+        await supabase.from('desaweb_galeri').update(form.value as any).eq('id', editingId.value)
     } else {
-        await supabase.from('desaweb_galeri').insert([{ ...form.value, sort_order: items.value.length + 1 }])
+        await supabase.from('desaweb_galeri').insert([{ ...form.value, sort_order: items.value.length + 1 }] as any)
     }
 
     showModal.value = false
@@ -232,9 +240,15 @@ const saveItem = async () => {
     await fetchData()
 }
 
-const deleteItem = async (id: string) => {
-    if (!confirm('Hapus foto ini?')) return
-    await supabase.from('desaweb_galeri').delete().eq('id', id)
+const deleteItem = (id: string) => {
+    deleteTargetId.value = id
+    showDeleteModal.value = true
+}
+
+const confirmDelete = async () => {
+    if (!deleteTargetId.value) return
+    await supabase.from('desaweb_galeri').delete().eq('id', deleteTargetId.value)
+    deleteTargetId.value = null
     await fetchData()
 }
 

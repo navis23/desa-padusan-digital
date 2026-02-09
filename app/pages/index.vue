@@ -23,7 +23,7 @@
                     <h1
                         class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 leading-[1.1] mb-6 tracking-tight">
                         Membangun Desa <br />
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Lebih
+                        <span class="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-teal-500">Lebih
                             Sejahtera</span>
                     </h1>
                     <p class="text-base sm:text-lg text-gray-500 mb-8 max-w-lg leading-relaxed">
@@ -49,7 +49,7 @@
                 </div>
 
                 <!-- Hero Right - Functional Widgets -->
-                <div class="hidden lg:block space-y-4">
+                <div class="space-y-4">
                     <!-- Population Stats Card -->
                     <div
                         class="bg-white/70 backdrop-blur-xl border border-white/50 rounded-2xl p-5 shadow-xl shadow-gray-200/30">
@@ -59,15 +59,15 @@
                         </div>
                         <div class="grid grid-cols-3 gap-4">
                             <div class="text-center">
-                                <div class="text-2xl font-bold text-emerald-600">4,523</div>
+                                <div class="text-2xl font-bold text-emerald-600">{{ totalPenduduk }}</div>
                                 <div class="text-xs text-gray-500">Total</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-2xl font-bold text-blue-600">2,287</div>
+                                <div class="text-2xl font-bold text-blue-600">{{ lakilaki }}</div>
                                 <div class="text-xs text-gray-500">Laki-laki</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-2xl font-bold text-pink-600">2,236</div>
+                                <div class="text-2xl font-bold text-pink-600">{{ perempuan }}</div>
                                 <div class="text-xs text-gray-500">Perempuan</div>
                             </div>
                         </div>
@@ -83,7 +83,7 @@
 
                     <!-- APBDes Quick Summary -->
                     <div
-                        class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-5 text-white shadow-xl shadow-emerald-500/20">
+                        class="bg-linear-to-br from-emerald-500 to-teal-600 rounded-2xl p-5 text-white shadow-xl shadow-emerald-500/20">
                         <div class="flex items-center justify-between mb-3">
                             <h3 class="font-bold">APBDes 2026</h3>
                             <NuxtLink to="/apbdes"
@@ -147,7 +147,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                     <!-- Large Card - Total Anggaran -->
                     <div
-                        class="col-span-2 row-span-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 text-white flex flex-col justify-between min-h-[280px]">
+                        class="col-span-2 row-span-2 bg-linear-to-br from-emerald-500 to-teal-600 rounded-3xl p-6 text-white flex flex-col justify-between min-h-[280px]">
                         <div>
                             <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -214,7 +214,7 @@
 
                     <!-- Realisasi Card -->
                     <div
-                        class="col-span-2 bg-gradient-to-br from-orange-500 to-amber-500 rounded-3xl p-6 text-white flex flex-col justify-between min-h-[130px]">
+                        class="col-span-2 bg-linear-to-br from-orange-500 to-amber-500 rounded-3xl p-6 text-white flex flex-col justify-between min-h-[130px]">
                         <div class="flex items-center justify-between">
                             <span class="text-white/80 text-sm">Realisasi Anggaran</span>
                             <span class="text-xs bg-white/20 px-2 py-1 rounded-full">2026</span>
@@ -248,8 +248,8 @@
                     <!-- Featured Image (Large) -->
                     <div
                         class="col-span-4 md:col-span-3 row-span-2 relative rounded-3xl overflow-hidden group cursor-pointer">
-                        <div class="absolute inset-0 bg-gradient-to-br from-emerald-400 to-teal-600"></div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent">
+                        <div class="absolute inset-0 bg-linear-to-br from-emerald-400 to-teal-600"></div>
+                        <div class="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent">
                         </div>
                         <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
                             <div class="text-sm opacity-80 mb-1">Panorama</div>
@@ -433,7 +433,7 @@
         </section>
 
         <!-- CTA Section -->
-        <section class="py-20 bg-gradient-to-br from-emerald-600 to-teal-700 relative overflow-hidden">
+        <section class="py-20 bg-linear-to-br from-emerald-600 to-teal-700 relative overflow-hidden">
             <div class="absolute inset-0 bg-[url('data:image/svg+xml,...')] opacity-10"></div>
             <div class="container mx-auto px-4 relative z-10">
                 <div class="max-w-3xl mx-auto text-center text-white">
@@ -463,31 +463,50 @@ useSeoMeta({
     description: 'Website resmi pemerintahan desa Indonesia. Akses informasi APBDes, berita, potensi desa, dan layanan administrasi secara digital.'
 })
 
-const latestNewsPreview = [
-    { title: 'Musyawarah Perencanaan Pembangunan Desa 2027', date: '12 Okt 2026' },
-    { title: 'Penyaluran BLT Dana Desa Tahap 3', date: '10 Okt 2026' },
-]
+// Use cached composables for database data
+const { data: cachedInfo, fetch: fetchInfo } = useCachedVillageInfo()
+const { data: cachedNews, fetch: fetchNews } = useCachedNews(3)
 
-const latestNews = [
-    {
-        title: 'Musyawarah Perencanaan Pembangunan Desa 2027',
-        slug: 'musrenbangdes-2027',
-        date: '12 Okt 2026',
-        excerpt: 'Masyarakat desa berkumpul untuk membahas prioritas pembangunan tahun depan demi kemajuan bersama.'
-    },
-    {
-        title: 'Penyaluran Bantuan Langsung Tunai (BLT) Tahap 3',
-        slug: 'penyaluran-blt-tahap-3',
-        date: '10 Okt 2026',
-        excerpt: 'Pemerintah desa kembali menyalurkan bantuan kepada warga yang membutuhkan.'
-    },
-    {
-        title: 'Gotong Royong Membersihkan Saluran Irigasi',
-        slug: 'gotong-royong-irigasi',
-        date: '05 Okt 2026',
-        excerpt: 'Warga desa bahu-membahu membersihkan saluran irigasi untuk mengantisipasi musim hujan.'
-    }
-]
+// Fetch data on mount (will use cache if available)
+const villageInfo = ref<Record<string, string>>({})
+const latestNews = ref<Array<{ slug: string; title: string; excerpt: string; published_at: string; category: string; date?: string }>>([])
+const loading = ref(true)
+
+onMounted(async () => {
+    const [info, news] = await Promise.all([
+        fetchInfo(),
+        fetchNews()
+    ])
+
+    villageInfo.value = info || {}
+    latestNews.value = (news || []).map((n: any) => ({
+        slug: n.slug,
+        title: n.title,
+        excerpt: n.excerpt || '',
+        published_at: n.published_at,
+        date: formatDate(n.published_at),
+        category: n.category || 'Berita'
+    }))
+    loading.value = false
+})
+
+// Format date helper
+const formatDate = (dateStr: string) => {
+    if (!dateStr) return ''
+    const date = new Date(dateStr)
+    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+// Population stats from database with fallback
+const totalPenduduk = computed(() => villageInfo.value.jumlah_penduduk || '4,523')
+const lakilaki = computed(() => villageInfo.value.jumlah_laki || '2,287')
+const perempuan = computed(() => villageInfo.value.jumlah_perempuan || '2,236')
+
+// Computed for latest news preview (top 2 for hero widget)
+const latestNewsPreview = computed(() => latestNews.value.slice(0, 2).map((n: any) => ({
+    title: n.title,
+    date: n.date || formatDate(n.published_at)
+})))
 
 const bidangBelanja = [
     { label: 'Pemerintahan', amount: 'Rp 255 Jt', percentage: 15, bgColor: 'bg-purple-100', dotColor: 'bg-purple-500' },
@@ -497,9 +516,9 @@ const bidangBelanja = [
 ]
 
 const galleryImages = [
-    { span: 'col-span-2 md:col-span-2 row-span-1', gradient: 'bg-gradient-to-br from-blue-400 to-indigo-500' },
-    { span: 'col-span-2 md:col-span-1 row-span-1', gradient: 'bg-gradient-to-br from-orange-400 to-red-500' },
-    { span: 'col-span-2 md:col-span-1 row-span-1', gradient: 'bg-gradient-to-br from-pink-400 to-purple-500' },
-    { span: 'col-span-2 md:col-span-2 row-span-1', gradient: 'bg-gradient-to-br from-amber-400 to-orange-500' },
+    { span: 'col-span-2 md:col-span-2 row-span-1', gradient: 'bg-linear-to-br from-blue-400 to-indigo-500' },
+    { span: 'col-span-2 md:col-span-1 row-span-1', gradient: 'bg-linear-to-br from-orange-400 to-red-500' },
+    { span: 'col-span-2 md:col-span-1 row-span-1', gradient: 'bg-linear-to-br from-pink-400 to-purple-500' },
+    { span: 'col-span-2 md:col-span-2 row-span-1', gradient: 'bg-linear-to-br from-amber-400 to-orange-500' },
 ]
 </script>

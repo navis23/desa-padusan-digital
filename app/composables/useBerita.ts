@@ -100,7 +100,7 @@ export const useBerita = () => {
     }
 
     const incrementViews = async (id: string) => {
-        const { error } = await supabase.rpc('desaweb_increment_berita_views', { berita_id: id })
+        const { error } = await supabase.rpc('desaweb_increment_berita_views', { berita_id: id } as any)
         if (error) console.warn('Failed to increment views:', error)
     }
 

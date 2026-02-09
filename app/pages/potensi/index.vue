@@ -1,7 +1,7 @@
 <template>
     <div>
         <!-- Hero Section -->
-        <section class="relative py-20 bg-gradient-to-br from-amber-50 via-white to-emerald-50 overflow-hidden">
+        <section class="relative py-20 bg-linear-to-br from-amber-50 via-white to-emerald-50 overflow-hidden">
             <div
                 class="absolute top-0 right-0 w-96 h-96 bg-amber-100/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
             </div>
@@ -29,10 +29,10 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <NuxtLink v-for="(item, index) in potentials" :key="index" :to="`/potensi/${item.slug}`"
                         class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-emerald-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                        <div class="h-48 bg-gradient-to-br relative overflow-hidden" :class="item.gradient">
+                        <div class="h-48 bg-linear-to-br relative overflow-hidden" :class="item.gradient">
                             <div class="absolute inset-0 flex items-center justify-center text-white/30">
                             </div>
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                            <div class="absolute inset-0 bg-linear-to-t from-black/40 to-transparent"></div>
                             <div class="absolute bottom-4 left-4 right-4">
                                 <span
                                     class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-white text-xs font-medium">
@@ -97,7 +97,7 @@
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div v-for="i in 8" :key="i"
-                        class="aspect-square bg-gradient-to-br from-gray-200 to-gray-300 rounded-2xl overflow-hidden hover:scale-105 transition-transform duration-300 cursor-pointer">
+                        class="aspect-square bg-linear-to-br from-gray-200 to-gray-300 rounded-2xl overflow-hidden hover:scale-105 transition-transform duration-300 cursor-pointer">
                         <div class="w-full h-full flex items-center justify-center text-gray-400">
                             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"
@@ -120,54 +120,41 @@ useSeoMeta({
     description: 'Jelajahi potensi desa kami: pertanian, pariwisata, UMKM, dan sumber daya alam yang melimpah.'
 })
 
-const potentials = [
-    {
-        title: 'Pertanian Padi Organik',
-        slug: 'pertanian-padi-organik',
-        category: 'Pertanian',
-        description: 'Lahan pertanian padi organik seluas 450 hektar dengan sistem irigasi modern yang menghasilkan beras berkualitas tinggi.',
-        tags: ['Organik', 'Padi', 'Irigasi'],
-        gradient: 'from-emerald-400 to-green-600',
-    },
-    {
-        title: 'Wisata Air Terjun',
-        slug: 'wisata-air-terjun',
-        category: 'Pariwisata',
-        description: 'Air terjun setinggi 25 meter dengan kolam alami yang menjadi destinasi wisata favorit pengunjung lokal maupun mancanegara.',
-        tags: ['Wisata Alam', 'Air Terjun', 'Camping'],
-        gradient: 'from-blue-400 to-cyan-600',
-    },
-    {
-        title: 'Kerajinan Anyaman',
-        slug: 'kerajinan-anyaman',
-        category: 'UMKM',
-        description: 'Produk anyaman bambu dan rotan buatan pengrajin lokal yang telah menembus pasar ekspor ke berbagai negara.',
-        tags: ['Handicraft', 'Bambu', 'Ekspor'],
-        gradient: 'from-amber-400 to-orange-600',
-    },
-    {
-        title: 'Perkebunan Kopi',
-        slug: 'perkebunan-kopi',
-        category: 'Perkebunan',
-        description: 'Perkebunan kopi arabika di lereng bukit dengan ketinggian 1200 mdpl menghasilkan biji kopi berkualitas premium.',
-        tags: ['Kopi Arabika', 'Premium', 'Ekspor'],
-        gradient: 'from-yellow-600 to-amber-800',
-    },
-    {
-        title: 'Peternakan Sapi',
-        slug: 'peternakan-sapi',
-        category: 'Peternakan',
-        description: 'Peternakan sapi potong dan perah yang dikelola secara modern dengan populasi lebih dari 500 ekor.',
-        tags: ['Sapi Potong', 'Sapi Perah', 'Susu'],
-        gradient: 'from-orange-400 to-red-600',
-    },
-    {
-        title: 'Desa Budaya',
-        slug: 'desa-budaya',
-        category: 'Budaya',
-        description: 'Pelestarian tradisi dan kesenian lokal termasuk tarian tradisional, musik gamelan, dan upacara adat.',
-        tags: ['Tradisi', 'Kesenian', 'Budaya'],
-        gradient: 'from-purple-400 to-pink-600',
+// Use cached composable for potensi data
+const { data: cachedPotensi, fetch: fetchPotensi } = useCachedPotensi()
+const potentials = ref<Array<{
+    slug: string;
+    title: string;
+    category: string;
+    description: string;
+    tags?: string[];
+    gradient: string;
+}>>([])
+const loading = ref(true)
+
+// Gradient mapping based on category
+const getCategoryGradient = (category: string) => {
+    const gradients: Record<string, string> = {
+        'Pertanian': 'from-emerald-400 to-green-600',
+        'Pariwisata': 'from-blue-400 to-cyan-600',
+        'UMKM': 'from-amber-400 to-orange-600',
+        'Perkebunan': 'from-yellow-600 to-amber-800',
+        'Peternakan': 'from-orange-400 to-red-600',
+        'Budaya': 'from-purple-400 to-pink-600',
     }
-]
+    return gradients[category] || 'from-gray-400 to-gray-600'
+}
+
+onMounted(async () => {
+    const data = await fetchPotensi()
+    potentials.value = (data || []).map((p: any) => ({
+        slug: p.slug,
+        title: p.title,
+        category: p.category || 'Potensi',
+        description: p.description || '',
+        tags: p.tags || [],
+        gradient: p.gradient_class || getCategoryGradient(p.category)
+    }))
+    loading.value = false
+})
 </script>

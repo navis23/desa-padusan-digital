@@ -1,7 +1,7 @@
 <template>
     <div>
         <!-- Hero Section -->
-        <section class="relative py-20 bg-gradient-to-br from-rose-50 via-white to-orange-50 overflow-hidden">
+        <section class="relative py-20 bg-linear-to-br from-rose-50 via-white to-orange-50 overflow-hidden">
             <div
                 class="absolute top-0 left-0 w-96 h-96 bg-rose-100/50 rounded-full blur-3xl -translate-y-1/2 -translate-x-1/2">
             </div>
@@ -44,7 +44,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <NuxtLink v-for="(news, index) in newsItems" :key="index" :to="`/berita/${news.slug}`"
                         class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-emerald-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                        <div class="h-48 bg-gradient-to-br from-gray-200 to-gray-300 relative overflow-hidden">
+                        <div class="h-48 bg-linear-to-br from-gray-200 to-gray-300 relative overflow-hidden">
                             <div
                                 class="absolute inset-0 flex items-center justify-center text-gray-400 group-hover:scale-110 transition-transform duration-500">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
@@ -118,62 +118,56 @@ useSeoMeta({
 
 const categories = [
     { id: 'all', name: 'Semua' },
-    { id: 'pembangunan', name: 'Pembangunan' },
-    { id: 'kegiatan', name: 'Kegiatan' },
-    { id: 'pengumuman', name: 'Pengumuman' },
-    { id: 'sosial', name: 'Sosial' },
+    { id: 'Pembangunan', name: 'Pembangunan' },
+    { id: 'Kegiatan', name: 'Kegiatan' },
+    { id: 'Pengumuman', name: 'Pengumuman' },
+    { id: 'Sosial', name: 'Sosial' },
 ]
 
 const selectedCategory = ref('all')
 
-const newsItems = [
-    {
-        title: 'Musyawarah Perencanaan Pembangunan Desa Tahun 2027',
-        slug: 'musrenbangdes-2027',
-        date: '12 Okt 2026',
-        category: 'Pembangunan',
-        categoryColor: 'bg-emerald-100 text-emerald-700',
-        excerpt: 'Masyarakat desa berkumpul untuk membahas prioritas pembangunan tahun depan demi kemajuan bersama dalam forum musrenbangdes.'
-    },
-    {
-        title: 'Penyaluran Bantuan Langsung Tunai (BLT) Tahap 3',
-        slug: 'penyaluran-blt-tahap-3',
-        date: '10 Okt 2026',
-        category: 'Sosial',
-        categoryColor: 'bg-blue-100 text-blue-700',
-        excerpt: 'Pemerintah desa kembali menyalurkan bantuan kepada warga yang membutuhkan sesuai data terpadu kesejahteraan sosial.'
-    },
-    {
-        title: 'Gotong Royong Membersihkan Saluran Irigasi',
-        slug: 'gotong-royong-irigasi',
-        date: '05 Okt 2026',
-        category: 'Kegiatan',
-        categoryColor: 'bg-orange-100 text-orange-700',
-        excerpt: 'Warga desa bahu-membahu membersihkan saluran irigasi untuk mengantisipasi musim hujan dan menjaga kelancaran pertanian.'
-    },
-    {
-        title: 'Pelatihan Digital Marketing untuk UMKM Desa',
-        slug: 'pelatihan-digital-marketing',
-        date: '01 Okt 2026',
-        category: 'Kegiatan',
-        categoryColor: 'bg-orange-100 text-orange-700',
-        excerpt: 'Sebanyak 50 pelaku UMKM desa mengikuti pelatihan pemasaran digital untuk meningkatkan penjualan produk lokal.'
-    },
-    {
-        title: 'Pengumuman Jadwal Posyandu Bulan Oktober',
-        slug: 'jadwal-posyandu-oktober',
-        date: '28 Sep 2026',
-        category: 'Pengumuman',
-        categoryColor: 'bg-purple-100 text-purple-700',
-        excerpt: 'Pemerintah desa mengumumkan jadwal pelaksanaan posyandu di setiap dusun untuk bulan Oktober 2026.'
-    },
-    {
-        title: 'Peresmian Jalan Desa Hasil Dana Desa 2026',
-        slug: 'peresmian-jalan-desa-2026',
-        date: '25 Sep 2026',
-        category: 'Pembangunan',
-        categoryColor: 'bg-emerald-100 text-emerald-700',
-        excerpt: 'Kepala desa meresmikan jalan beton sepanjang 2 kilometer yang menghubungkan dusun-dusun di wilayah selatan.'
+// Use cached composable for news data
+const { data: cachedNews, fetch: fetchNews } = useCachedNews()
+const allNews = ref<Array<{ slug: string; title: string; excerpt: string; published_at: string; category: string; date?: string; categoryColor?: string }>>([])
+const loading = ref(true)
+
+// Category color mapping
+const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+        'Pembangunan': 'bg-emerald-100 text-emerald-700',
+        'Kegiatan': 'bg-orange-100 text-orange-700',
+        'Pengumuman': 'bg-purple-100 text-purple-700',
+        'Sosial': 'bg-blue-100 text-blue-700',
     }
-]
+    return colors[category] || 'bg-gray-100 text-gray-700'
+}
+
+// Format date helper
+const formatDate = (dateStr: string) => {
+    if (!dateStr) return ''
+    const date = new Date(dateStr)
+    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+onMounted(async () => {
+    const news = await fetchNews()
+    allNews.value = (news || []).map((n: any) => ({
+        slug: n.slug,
+        title: n.title,
+        excerpt: n.excerpt || '',
+        published_at: n.published_at,
+        date: formatDate(n.published_at),
+        category: n.category || 'Berita',
+        categoryColor: getCategoryColor(n.category)
+    }))
+    loading.value = false
+})
+
+// Filtered news based on category
+const newsItems = computed(() => {
+    if (selectedCategory.value === 'all') {
+        return allNews.value
+    }
+    return allNews.value.filter(n => n.category === selectedCategory.value)
+})
 </script>

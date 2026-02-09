@@ -33,7 +33,7 @@
                     <div class="flex items-start gap-4">
                         <div :class="[
                             'w-12 h-12 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 shadow-lg',
-                            item.is_read ? 'bg-slate-400' : 'bg-gradient-to-br from-emerald-400 to-teal-500'
+                            item.is_read ? 'bg-slate-400' : 'bg-linear-to-br from-emerald-400 to-teal-500'
                         ]">
                             {{ item.nama?.charAt(0)?.toUpperCase() || 'W' }}
                         </div>
@@ -74,7 +74,7 @@
                         <!-- Sender Info -->
                         <div class="flex items-center gap-4">
                             <div
-                                class="w-14 h-14 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg">
+                                class="w-14 h-14 bg-linear-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg">
                                 {{ selectedMessage.nama?.charAt(0)?.toUpperCase() || 'W' }}
                             </div>
                             <div>
@@ -91,7 +91,7 @@
                                 </div>
                                 <a :href="`mailto:${selectedMessage.email}`"
                                     class="text-emerald-600 hover:text-emerald-700 font-medium text-sm break-all">{{
-                                    selectedMessage.email }}</a>
+                                        selectedMessage.email }}</a>
                             </div>
                             <div>
                                 <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Telepon
@@ -118,7 +118,7 @@
                     </div>
                     <div class="border-t border-slate-100 p-5 flex gap-3 flex-shrink-0 bg-slate-50">
                         <a :href="`mailto:${selectedMessage.email}?subject=Re: ${selectedMessage.subjek || 'Pesan Anda'}`"
-                            class="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white py-3.5 rounded-xl font-semibold transition">
+                            class="flex-1 inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white py-3.5 rounded-xl font-semibold transition">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z">
@@ -135,18 +135,26 @@
                 </div>
             </div>
         </Teleport>
+
+        <!-- Delete Confirmation Modal -->
+        <Modal v-model:show="showDeleteModal" type="danger" title="Hapus Pesan"
+            message="Apakah Anda yakin ingin menghapus pesan ini? Tindakan ini tidak dapat dibatalkan."
+            confirm-text="Hapus" cancel-text="Batal" @confirm="confirmDeleteMessage" />
     </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware: 'auth'
 })
 
 const supabase = useSupabaseClient()
 const loading = ref(true)
 const items = ref<any[]>([])
 const selectedMessage = ref<any>(null)
+const showDeleteModal = ref(false)
+const deleteTargetId = ref<string | null>(null)
 
 const fetchData = async () => {
     loading.value = true
@@ -162,15 +170,24 @@ const openMessage = async (item: any) => {
     selectedMessage.value = item
 
     if (!item.is_read) {
-        await supabase.from('desaweb_pesan_kontak').update({ is_read: true }).eq('id', item.id)
+        // @ts-expect-error Supabase types not generated
+        await supabase.from('desaweb_pesan_kontak').update({ is_read: true } as any).eq('id', item.id)
         item.is_read = true
     }
 }
 
-const deleteMessage = async (id: string) => {
-    if (!confirm('Hapus pesan ini?')) return
-    await supabase.from('desaweb_pesan_kontak').delete().eq('id', id)
-    selectedMessage.value = null
+const deleteMessage = (id: string) => {
+    deleteTargetId.value = id
+    showDeleteModal.value = true
+}
+
+const confirmDeleteMessage = async () => {
+    if (!deleteTargetId.value) return
+    await supabase.from('desaweb_pesan_kontak').delete().eq('id', deleteTargetId.value)
+    if (selectedMessage.value?.id === deleteTargetId.value) {
+        selectedMessage.value = null
+    }
+    deleteTargetId.value = null
     await fetchData()
 }
 

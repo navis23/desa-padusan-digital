@@ -201,7 +201,7 @@
             <!-- Save Button -->
             <div class="flex items-center gap-4 pt-2">
                 <button type="submit" :disabled="saving"
-                    class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white px-8 py-3.5 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5 disabled:hover:translate-y-0">
+                    class="inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white px-8 py-3.5 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5 disabled:hover:translate-y-0">
                     <svg v-if="saving" class="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none"
                         viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
@@ -226,7 +226,8 @@
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware: 'auth'
 })
 
 const supabase = useSupabaseClient()
@@ -257,7 +258,7 @@ onMounted(async () => {
     const { data } = await supabase.from('desaweb_info_desa').select('key, value')
 
     if (data) {
-        data.forEach(item => {
+        (data as any[]).forEach((item: any) => {
             if (item.key in form.value) {
                 form.value[item.key] = item.value || ''
             }
@@ -273,7 +274,7 @@ const saveData = async () => {
     for (const [key, value] of Object.entries(form.value)) {
         await supabase
             .from('desaweb_info_desa')
-            .upsert({ key, value }, { onConflict: 'key' })
+            .upsert({ key, value } as any, { onConflict: 'key' })
     }
 
     saving.value = false

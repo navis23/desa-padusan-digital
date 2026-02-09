@@ -7,7 +7,7 @@
                 <p class="text-slate-500 mt-1">Buat dan kelola artikel berita desa</p>
             </div>
             <NuxtLink to="/admin/berita/baru"
-                class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5">
+                class="inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2.5">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -65,7 +65,7 @@
                         <td class="px-5 py-4 hidden md:table-cell">
                             <span
                                 class="inline-flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">{{
-                                item.category }}</span>
+                                    item.category }}</span>
                         </td>
                         <td class="px-5 py-4 hidden lg:table-cell text-center">
                             <span :class="[
@@ -106,17 +106,26 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Delete Confirmation Modal -->
+        <Modal v-model:show="showDeleteModal" type="danger" title="Hapus Berita"
+            :message="`Apakah Anda yakin ingin menghapus berita '${deleteTargetTitle}'? Tindakan ini tidak dapat dibatalkan.`"
+            confirm-text="Hapus" cancel-text="Batal" @confirm="confirmDelete" />
     </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware: 'auth'
 })
 
 const supabase = useSupabaseClient()
 const loading = ref(true)
 const items = ref<any[]>([])
+const showDeleteModal = ref(false)
+const deleteTargetId = ref<string | null>(null)
+const deleteTargetTitle = ref('')
 
 const fetchData = async () => {
     loading.value = true
@@ -129,10 +138,17 @@ const fetchData = async () => {
     loading.value = false
 }
 
-const deleteItem = async (id: string, title: string) => {
-    if (!confirm(`Hapus berita "${title}"?`)) return
+const deleteItem = (id: string, title: string) => {
+    deleteTargetId.value = id
+    deleteTargetTitle.value = title
+    showDeleteModal.value = true
+}
 
-    await supabase.from('desaweb_berita').delete().eq('id', id)
+const confirmDelete = async () => {
+    if (!deleteTargetId.value) return
+    await supabase.from('desaweb_berita').delete().eq('id', deleteTargetId.value)
+    deleteTargetId.value = null
+    deleteTargetTitle.value = ''
     await fetchData()
 }
 

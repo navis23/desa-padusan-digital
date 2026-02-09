@@ -50,7 +50,7 @@
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
                         <button v-for="gradient in gradients" :key="gradient.class" type="button"
                             @click="form.gradient_class = gradient.class" :class="[
-                                'w-full h-16 rounded-xl bg-gradient-to-br transition-all',
+                                'w-full h-16 rounded-xl bg-linear-to-br transition-all',
                                 gradient.class,
                                 form.gradient_class === gradient.class ? 'ring-4 ring-gray-900 ring-offset-2' : ''
                             ]"></button>
@@ -114,12 +114,18 @@
                 </NuxtLink>
             </div>
         </form>
+
+        <!-- Error Modal -->
+        <Modal v-model:show="showErrorModal" type="danger" title="Gagal Menyimpan"
+            message="Terjadi kesalahan saat menyimpan potensi. Silakan coba lagi." confirm-text="OK"
+            :show-cancel="false" />
     </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware: 'auth'
 })
 
 const route = useRoute()
@@ -128,6 +134,7 @@ const supabase = useSupabaseClient()
 
 const isNew = computed(() => route.params.id === 'baru')
 const saving = ref(false)
+const showErrorModal = ref(false)
 const tagsInput = ref('')
 const statsInput = ref({
     luas: '',
@@ -170,26 +177,27 @@ onMounted(async () => {
         const { data } = await supabase
             .from('desaweb_potensi')
             .select('*')
-            .eq('id', route.params.id)
+            .eq('id', route.params.id as string)
             .single()
 
         if (data) {
+            const item = data as any
             form.value = {
-                title: data.title,
-                slug: data.slug,
-                category: data.category,
-                description: data.description || '',
-                content: data.content || '',
-                gradient_class: data.gradient_class,
-                is_featured: data.is_featured
+                title: item.title,
+                slug: item.slug,
+                category: item.category,
+                description: item.description || '',
+                content: item.content || '',
+                gradient_class: item.gradient_class,
+                is_featured: item.is_featured
             }
-            tagsInput.value = data.tags?.join(', ') || ''
-            if (data.stats) {
+            tagsInput.value = item.tags?.join(', ') || ''
+            if (item.stats) {
                 statsInput.value = {
-                    luas: data.stats.luas || '',
-                    produksi: data.stats.produksi || '',
-                    petani: data.stats.petani || '',
-                    kelompok_tani: data.stats.kelompok_tani || ''
+                    luas: item.stats.luas || '',
+                    produksi: item.stats.produksi || '',
+                    petani: item.stats.petani || '',
+                    kelompok_tani: item.stats.kelompok_tani || ''
                 }
             }
         }
@@ -213,13 +221,14 @@ const saveData = async () => {
 
     try {
         if (isNew.value) {
-            await supabase.from('desaweb_potensi').insert([payload])
+            await supabase.from('desaweb_potensi').insert([payload] as any)
         } else {
-            await supabase.from('desaweb_potensi').update(payload).eq('id', route.params.id)
+            // @ts-expect-error Supabase types not generated
+            await supabase.from('desaweb_potensi').update(payload as any).eq('id', route.params.id as string)
         }
         router.push('/admin/potensi')
     } catch (error) {
-        alert('Gagal menyimpan. Silakan coba lagi.')
+        showErrorModal.value = true
     }
 
     saving.value = false

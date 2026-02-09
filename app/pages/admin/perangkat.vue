@@ -7,7 +7,7 @@
                 <p class="text-slate-500 mt-1">Kelola data perangkat dan pejabat desa</p>
             </div>
             <button @click="openModal()"
-                class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5">
+                class="inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-0.5">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2.5">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -42,7 +42,7 @@
                 class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 group hover:shadow-lg transition-all hover:-translate-y-1">
                 <div class="flex items-start gap-4">
                     <div
-                        class="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-emerald-500/25 flex-shrink-0">
+                        class="w-16 h-16 bg-linear-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-emerald-500/25 flex-shrink-0">
                         {{ item.nama?.charAt(0) || 'A' }}
                     </div>
                     <div class="flex-1 min-w-0">
@@ -131,7 +131,7 @@
                         </div>
                         <div class="flex gap-3 pt-4">
                             <button type="submit" :disabled="saving"
-                                class="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white py-3.5 rounded-xl font-semibold transition">
+                                class="flex-1 inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:from-emerald-400 disabled:to-teal-400 text-white py-3.5 rounded-xl font-semibold transition">
                                 {{ saving ? 'Menyimpan...' : 'Simpan' }}
                             </button>
                             <button type="button" @click="showModal = false"
@@ -143,18 +143,26 @@
                 </div>
             </div>
         </Teleport>
+
+        <!-- Delete Confirmation Modal -->
+        <Modal v-model:show="showDeleteModal" type="danger" title="Hapus Aparatur"
+            message="Apakah Anda yakin ingin menghapus data aparatur ini? Tindakan ini tidak dapat dibatalkan."
+            confirm-text="Hapus" cancel-text="Batal" @confirm="confirmDelete" />
     </div>
 </template>
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'admin'
+    layout: 'admin',
+    middleware: 'auth'
 })
 
 const supabase = useSupabaseClient()
 const loading = ref(true)
 const saving = ref(false)
 const showModal = ref(false)
+const showDeleteModal = ref(false)
+const deleteTargetId = ref<string | null>(null)
 const editingId = ref<string | null>(null)
 const items = ref<any[]>([])
 
@@ -197,9 +205,10 @@ const saveItem = async () => {
     saving.value = true
 
     if (editingId.value) {
-        await supabase.from('desaweb_perangkat_desa').update(form.value).eq('id', editingId.value)
+        // @ts-expect-error Supabase types not generated
+        await supabase.from('desaweb_perangkat_desa').update(form.value as any).eq('id', editingId.value)
     } else {
-        await supabase.from('desaweb_perangkat_desa').insert([form.value])
+        await supabase.from('desaweb_perangkat_desa').insert([form.value] as any)
     }
 
     showModal.value = false
@@ -207,9 +216,15 @@ const saveItem = async () => {
     await fetchData()
 }
 
-const deleteItem = async (id: string) => {
-    if (!confirm('Hapus data aparatur ini?')) return
-    await supabase.from('desaweb_perangkat_desa').delete().eq('id', id)
+const deleteItem = (id: string) => {
+    deleteTargetId.value = id
+    showDeleteModal.value = true
+}
+
+const confirmDelete = async () => {
+    if (!deleteTargetId.value) return
+    await supabase.from('desaweb_perangkat_desa').delete().eq('id', deleteTargetId.value)
+    deleteTargetId.value = null
     await fetchData()
 }
 

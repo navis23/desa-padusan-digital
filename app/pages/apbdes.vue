@@ -1,7 +1,7 @@
 <template>
     <div>
         <!-- Hero Section -->
-        <section class="relative py-20 bg-gradient-to-br from-blue-50 via-white to-emerald-50 overflow-hidden">
+        <section class="relative py-20 bg-linear-to-br from-blue-50 via-white to-emerald-50 overflow-hidden">
             <div
                 class="absolute top-0 left-0 w-96 h-96 bg-blue-100/50 rounded-full blur-3xl -translate-y-1/2 -translate-x-1/2">
             </div>
@@ -46,7 +46,7 @@
         <section class="py-16 bg-white">
             <div class="container mx-auto px-4">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-8 text-white">
+                    <div class="bg-linear-to-br from-emerald-500 to-teal-600 rounded-3xl p-8 text-white">
                         <div class="flex items-center gap-3 mb-4">
                             <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -61,7 +61,7 @@
                         <div class="text-3xl md:text-4xl font-bold">Rp 1,85 M</div>
                         <div class="text-white/70 text-sm mt-2">Tahun {{ selectedYear }}</div>
                     </div>
-                    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl p-8 text-white">
+                    <div class="bg-linear-to-br from-blue-500 to-indigo-600 rounded-3xl p-8 text-white">
                         <div class="flex items-center gap-3 mb-4">
                             <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -76,7 +76,7 @@
                         <div class="text-3xl md:text-4xl font-bold">Rp 1,72 M</div>
                         <div class="text-white/70 text-sm mt-2">Realisasi 93%</div>
                     </div>
-                    <div class="bg-gradient-to-br from-orange-500 to-red-500 rounded-3xl p-8 text-white">
+                    <div class="bg-linear-to-br from-orange-500 to-red-500 rounded-3xl p-8 text-white">
                         <div class="flex items-center gap-3 mb-4">
                             <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
