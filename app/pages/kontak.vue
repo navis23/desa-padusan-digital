@@ -33,7 +33,7 @@
                             <div
                                 class="flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-emerald-50 transition-colors">
                                 <div
-                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                         stroke-linejoin="round">
@@ -43,14 +43,13 @@
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-gray-900 mb-1">Alamat</h3>
-                                    <p class="text-gray-600">Jl. Raya Desa No. 1, Kecamatan Contoh, Kabupaten Contoh,
-                                        Provinsi Jawa Barat, 12345</p>
+                                    <p class="text-gray-600">{{ contactAlamat }}</p>
                                 </div>
                             </div>
                             <div
                                 class="flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-emerald-50 transition-colors">
                                 <div
-                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                         stroke-linejoin="round">
@@ -61,14 +60,13 @@
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-gray-900 mb-1">Telepon</h3>
-                                    <p class="text-gray-600">(021) 1234-5678</p>
-                                    <p class="text-gray-600">+62 812-3456-7890 (WhatsApp)</p>
+                                    <p class="text-gray-600">{{ contactTelepon }}</p>
                                 </div>
                             </div>
                             <div
                                 class="flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-emerald-50 transition-colors">
                                 <div
-                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                         stroke-linejoin="round">
@@ -80,14 +78,13 @@
                                 </div>
                                 <div>
                                     <h3 class="font-bold text-gray-900 mb-1">Email</h3>
-                                    <p class="text-gray-600">info@desadigital.desa.id</p>
-                                    <p class="text-gray-600">pengaduan@desadigital.desa.id</p>
+                                    <p class="text-gray-600">{{ contactEmail }}</p>
                                 </div>
                             </div>
                             <div
                                 class="flex items-start gap-4 p-4 rounded-2xl bg-gray-50 hover:bg-emerald-50 transition-colors">
                                 <div
-                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 flex-shrink-0">
+                                    class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                         stroke-linejoin="round">
@@ -192,6 +189,7 @@
 
 <script setup lang="ts">
 const supabase = useSupabaseClient()
+const { data: cachedInfo, fetch: fetchInfo } = useCachedVillageInfo()
 
 useSeoMeta({
     title: 'Kontak - Desa Digital',
@@ -201,6 +199,22 @@ useSeoMeta({
 const loading = ref(false)
 const showSuccessModal = ref(false)
 const showErrorModal = ref(false)
+const villageInfo = ref<Record<string, string>>({})
+
+onMounted(async () => {
+    const info = await fetchInfo()
+    villageInfo.value = info || {}
+})
+
+// Contact info from DB with fallbacks
+const contactAlamat = computed(() => {
+    const info = villageInfo.value
+    if (info.alamat) return info.alamat
+    const parts = [info.nama_desa, info.kecamatan, info.kabupaten, info.provinsi, info.kode_pos].filter(Boolean)
+    return parts.length > 0 ? parts.join(', ') : 'Jl. Raya Desa No. 1, Kecamatan Contoh'
+})
+const contactTelepon = computed(() => villageInfo.value.telepon || '(021) 1234-5678')
+const contactEmail = computed(() => villageInfo.value.email || 'info@desadigital.desa.id')
 
 const form = reactive({
     name: '',

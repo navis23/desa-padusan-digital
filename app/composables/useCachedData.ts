@@ -167,3 +167,26 @@ export const useCachedGaleri = (limit?: number) => {
 
     return { data: cache, loading, fetch }
 }
+
+export const useCachedApbdes = (tahun: number) => {
+    const cacheKey = `cached-apbdes-${tahun}`
+    const cache = useState<any>(cacheKey, () => null)
+    const loading = useState<boolean>(`loading-apbdes-${tahun}`, () => false)
+    const { getCompleteApbdes } = useApbdes()
+
+    const fetch = async () => {
+        if (cache.value) return cache.value
+        if (loading.value) return null
+
+        loading.value = true
+        try {
+            const data = await getCompleteApbdes(tahun)
+            cache.value = data
+            return data
+        } finally {
+            loading.value = false
+        }
+    }
+
+    return { data: cache, loading, fetch }
+}

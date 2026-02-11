@@ -29,13 +29,26 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <NuxtLink v-for="(item, index) in potentials" :key="index" :to="`/potensi/${item.slug}`"
                         class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-emerald-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                        <div class="h-48 bg-linear-to-br relative overflow-hidden" :class="item.gradient">
-                            <div class="absolute inset-0 flex items-center justify-center text-white/30">
+                        <div class="h-48 relative overflow-hidden bg-gray-100">
+                            <!-- Real image -->
+                            <img v-if="item.image_url" :src="item.image_url" :alt="item.title"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                @error="onImgError" />
+                            <!-- Gradient Fallback -->
+                            <div v-else class="h-full w-full relative" :class="item.gradient">
+                                <div class="absolute inset-0 flex items-center justify-center text-white/30"></div>
+                                <div class="absolute inset-0 bg-linear-to-t from-black/40 to-transparent"></div>
+                                <div class="absolute bottom-4 left-4 right-4">
+                                    <span
+                                        class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-white text-xs font-medium">
+                                        {{ item.category }}
+                                    </span>
+                                </div>
                             </div>
-                            <div class="absolute inset-0 bg-linear-to-t from-black/40 to-transparent"></div>
-                            <div class="absolute bottom-4 left-4 right-4">
+                            <!-- Overlay Label for Real Image -->
+                            <div v-if="item.image_url" class="absolute bottom-4 left-4 right-4">
                                 <span
-                                    class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-white text-xs font-medium">
+                                    class="px-3 py-1 rounded-full bg-white/90 backdrop-blur text-gray-800 text-xs font-bold shadow-xs">
                                     {{ item.category }}
                                 </span>
                             </div>
@@ -129,6 +142,7 @@ const potentials = ref<Array<{
     description: string;
     tags?: string[];
     gradient: string;
+    image_url?: string;
 }>>([])
 const loading = ref(true)
 
@@ -153,8 +167,22 @@ onMounted(async () => {
         category: p.category || 'Potensi',
         description: p.description || '',
         tags: p.tags || [],
-        gradient: p.gradient_class || getCategoryGradient(p.category)
+        gradient: p.gradient_class || getCategoryGradient(p.category),
+        image_url: p.image_url || null
     }))
     loading.value = false
 })
+// Image error handler
+const onImgError = (e: Event) => {
+    const target = e.target as HTMLImageElement
+    target.style.display = 'none'
+    const parent = target.parentElement
+    if (parent) {
+        // Fallback to gradient if image fails
+        parent.className = 'h-48 relative overflow-hidden bg-linear-to-br from-emerald-400 to-teal-600'
+        const overlay = document.createElement('div')
+        overlay.className = 'absolute inset-0 bg-linear-to-t from-black/40 to-transparent'
+        parent.appendChild(overlay)
+    }
+}
 </script>

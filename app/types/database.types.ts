@@ -312,6 +312,7 @@ export interface Database {
           tags: string[] | null
           stats: Json | null
           gradient_class: string
+          image_url: string | null
           is_featured: boolean
           sort_order: number
           created_at: string
@@ -327,6 +328,7 @@ export interface Database {
           tags?: string[] | null
           stats?: Json | null
           gradient_class?: string
+          image_url?: string | null
           is_featured?: boolean
           sort_order?: number
           created_at?: string
@@ -342,6 +344,7 @@ export interface Database {
           tags?: string[] | null
           stats?: Json | null
           gradient_class?: string
+          image_url?: string | null
           is_featured?: boolean
           sort_order?: number
           created_at?: string

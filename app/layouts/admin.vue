@@ -15,7 +15,7 @@
                     </button>
                     <div class="flex items-center gap-3">
                         <div
-                            class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25">
+                            class="w-10 h-10 bg-linear-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2.5" class="text-white">
                                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -24,7 +24,7 @@
                         </div>
                         <div>
                             <div class="font-bold text-slate-800 text-sm leading-tight">Admin Panel</div>
-                            <div class="text-xs text-slate-500">Desa Sukamaju</div>
+                            <div class="text-xs text-slate-500">{{ adminDesaName }}</div>
                         </div>
                     </div>
                 </div>
@@ -150,6 +150,18 @@
                         <span>Galeri Foto</span>
                     </NuxtLink>
 
+                    <!-- APBDes -->
+                    <NuxtLink to="/admin/apbdes" :class="getLinkClass('/admin/apbdes')" @click="sidebarOpen = false">
+                        <div :class="getIconClass('/admin/apbdes')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <span>APBDes</span>
+                    </NuxtLink>
+
                     <!-- Pesan -->
                     <NuxtLink to="/admin/pesan" :class="getLinkClass('/admin/pesan')" @click="sidebarOpen = false">
                         <div :class="getIconClass('/admin/pesan')">
@@ -185,6 +197,15 @@ const router = useRouter()
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
 const sidebarOpen = ref(false)
+
+// Dynamic village name
+const { fetch: fetchVillageInfo } = useCachedVillageInfo()
+const villageInfo = ref<Record<string, string>>({})
+onMounted(async () => {
+    const info = await fetchVillageInfo()
+    villageInfo.value = info || {}
+})
+const adminDesaName = computed(() => villageInfo.value.nama_desa || 'Desa Digital')
 
 const handleLogout = async () => {
     await supabase.auth.signOut()

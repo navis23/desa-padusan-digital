@@ -89,7 +89,7 @@ const emit = defineEmits<{
 }>()
 
 const iconContainerClass = computed(() => {
-    const base = 'flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center'
+    const base = 'shrink-0 w-12 h-12 rounded-full flex items-center justify-center'
     switch (props.type) {
         case 'danger': return `${base} bg-red-100 text-red-600`
         case 'success': return `${base} bg-emerald-100 text-emerald-600`

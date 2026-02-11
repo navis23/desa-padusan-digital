@@ -6,11 +6,11 @@
             <div class="container mx-auto px-4 h-16 flex items-center justify-between">
                 <NuxtLink to="/" class="flex items-center gap-2">
                     <div
-                        class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-500/20">
+                        class="w-9 h-9 rounded-xl bg-linear-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-500/20">
                         V
                     </div>
                     <div class="font-bold text-xl text-emerald-950 tracking-tight">
-                        Desa<span class="text-emerald-600">Digital</span>
+                        Desa <span class="text-emerald-600">Padusan</span>
                     </div>
                 </NuxtLink>
                 <nav class="hidden lg:flex gap-1 text-sm font-medium">
@@ -40,7 +40,7 @@
         <!-- Mobile Menu Drawer -->
         <Teleport to="body">
             <Transition name="drawer">
-                <div v-if="mobileMenuOpen" class="fixed inset-0 z-[100]">
+                <div v-if="mobileMenuOpen" class="fixed inset-0 z-100">
                     <!-- Backdrop -->
                     <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="mobileMenuOpen = false"></div>
                     <!-- Drawer -->
@@ -86,7 +86,7 @@
                     <div>
                         <div class="flex items-center gap-2 mb-4">
                             <div
-                                class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold">
+                                class="w-9 h-9 rounded-xl bg-linear-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold">
                                 V
                             </div>
                             <div class="font-bold text-xl text-white">
@@ -126,7 +126,7 @@
                                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                                     <circle cx="12" cy="10" r="3"></circle>
                                 </svg>
-                                Jl. Raya Desa No. 1, Kecamatan Contoh
+                                {{ footerAlamat }} {{  }}
                             </li>
                             <li class="flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
@@ -136,7 +136,7 @@
                                         d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
                                     </path>
                                 </svg>
-                                (021) 1234-5678
+                                {{ footerTelepon }}
                             </li>
                             <li class="flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
@@ -147,7 +147,7 @@
                                     </path>
                                     <polyline points="22,6 12,13 2,6"></polyline>
                                 </svg>
-                                info@desadigital.desa.id
+                                {{ footerEmail }}
                             </li>
                         </ul>
                     </div>
@@ -182,7 +182,7 @@
                     </div>
                 </div>
                 <div class="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
-                    &copy; 2026 Pemerintah Desa. Dibangun dengan ❤️ untuk Indonesia.
+                    &copy; 2026 Pemerintah Desa Padusan. Dibangun dengan ❤️ untuk Indonesia.
                 </div>
             </div>
         </footer>
@@ -192,6 +192,20 @@
 <script setup lang="ts">
 const route = useRoute()
 const mobileMenuOpen = ref(false)
+const { data: cachedInfo, fetch: fetchInfo } = useCachedVillageInfo()
+
+const footerInfo = ref<Record<string, string>>({})
+
+onBeforeMount(async () => {
+    const info = await fetchInfo()
+    footerInfo.value = info || {}
+
+    console.log('Footer Info:', info)
+})
+
+const footerTelepon = computed(() => footerInfo.value.telepon || '(021) 1234-5678')
+const footerEmail = computed(() => footerInfo.value.email || 'info@desadigital.desa.id')
+const footerAlamat = computed(() => footerInfo.value.alamat || 'Jl. Raya Desa No. 1')
 
 const menuItems = [
     { to: '/', label: 'Beranda' },

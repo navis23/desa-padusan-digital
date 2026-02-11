@@ -44,9 +44,14 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <NuxtLink v-for="(news, index) in newsItems" :key="index" :to="`/berita/${news.slug}`"
                         class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-emerald-100 shadow-sm hover:shadow-xl transition-all duration-300">
-                        <div class="h-48 bg-linear-to-br from-gray-200 to-gray-300 relative overflow-hidden">
-                            <div
-                                class="absolute inset-0 flex items-center justify-center text-gray-400 group-hover:scale-110 transition-transform duration-500">
+                        <div class="h-48 relative overflow-hidden bg-gray-100">
+                            <!-- Real image -->
+                            <img v-if="news.image_url" :src="news.image_url" :alt="news.title"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                @error="onImgError" />
+                            <!-- Placeholder when no image -->
+                            <div v-else
+                                class="absolute inset-0 bg-linear-to-br from-gray-200 to-gray-300 flex items-center justify-center text-gray-400">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"
                                     stroke-linejoin="round">
@@ -128,7 +133,7 @@ const selectedCategory = ref('all')
 
 // Use cached composable for news data
 const { data: cachedNews, fetch: fetchNews } = useCachedNews()
-const allNews = ref<Array<{ slug: string; title: string; excerpt: string; published_at: string; category: string; date?: string; categoryColor?: string }>>([])
+const allNews = ref<Array<{ slug: string; title: string; excerpt: string; published_at: string; category: string; date?: string; categoryColor?: string; image_url?: string }>>([])
 const loading = ref(true)
 
 // Category color mapping
@@ -158,7 +163,8 @@ onMounted(async () => {
         published_at: n.published_at,
         date: formatDate(n.published_at),
         category: n.category || 'Berita',
-        categoryColor: getCategoryColor(n.category)
+        categoryColor: getCategoryColor(n.category),
+        image_url: n.image_url || null
     }))
     loading.value = false
 })
@@ -170,4 +176,20 @@ const newsItems = computed(() => {
     }
     return allNews.value.filter(n => n.category === selectedCategory.value)
 })
+
+// Image error handler
+const onImgError = (e: Event) => {
+    const target = e.target as HTMLImageElement
+    target.style.display = 'none'
+    const parent = target.parentElement
+    if (parent) {
+        parent.classList.add('bg-linear-to-br', 'from-gray-200', 'to-gray-300')
+        if (!parent.querySelector('.img-placeholder')) {
+            const placeholder = document.createElement('div')
+            placeholder.className = 'img-placeholder absolute inset-0 flex items-center justify-center'
+            placeholder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="text-gray-400"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`
+            parent.appendChild(placeholder)
+        }
+    }
+}
 </script>

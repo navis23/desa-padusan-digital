@@ -59,7 +59,7 @@
                             <span class="text-sm text-slate-500">{{ item.category }}</span>
                         </div>
                         <span v-if="item.is_featured"
-                            class="flex-shrink-0 bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-lg">★
+                            class="shrink-0 bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-lg">★
                             Featured</span>
                     </div>
                     <p v-if="item.description" class="text-sm text-slate-600 line-clamp-2 mb-4">{{ item.description }}

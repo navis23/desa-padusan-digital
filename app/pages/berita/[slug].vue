@@ -121,7 +121,7 @@
                         <div
                             class="aspect-video bg-linear-to-br from-gray-100 to-gray-200 rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
                             <img v-if="article.image_url" :src="article.image_url" :alt="article.title"
-                                class="w-full h-full object-cover">
+                                class="w-full h-full object-cover" @error="onImgError">
                             <div v-else
                                 class="w-full h-full flex items-center justify-center bg-linear-to-br from-emerald-50 to-teal-100">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24"
@@ -217,8 +217,7 @@
                         <NuxtLink v-for="news in relatedNews" :key="news.id" :to="`/berita/${news.slug}`" class="group">
                             <div
                                 class="bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-emerald-200 shadow-sm hover:shadow-xl transition-all duration-300 h-full">
-                                <div
-                                    class="h-48 bg-linear-to-br from-emerald-100 to-teal-100 relative overflow-hidden">
+                                <div class="h-48 bg-linear-to-br from-emerald-100 to-teal-100 relative overflow-hidden">
                                     <div
                                         class="absolute inset-0 bg-linear-to-br from-emerald-400/20 to-teal-500/20 group-hover:scale-110 transition-transform duration-500">
                                     </div>
@@ -279,6 +278,19 @@ const formatDate = (dateString: string | null) => {
         month: 'long',
         year: 'numeric'
     })
+}
+
+// Image error handler
+const onImgError = (e: Event) => {
+    const target = e.target as HTMLImageElement
+    target.style.display = 'none'
+    const parent = target.parentElement
+    if (parent) {
+        const placeholder = document.createElement('div')
+        placeholder.className = 'w-full h-full flex items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-100'
+        placeholder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="text-emerald-300"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`
+        parent.appendChild(placeholder)
+    }
 }
 
 useSeoMeta({

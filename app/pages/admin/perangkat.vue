@@ -42,7 +42,7 @@
                 class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 group hover:shadow-lg transition-all hover:-translate-y-1">
                 <div class="flex items-start gap-4">
                     <div
-                        class="w-16 h-16 bg-linear-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-emerald-500/25 flex-shrink-0">
+                        class="w-16 h-16 bg-linear-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-emerald-500/25 shrink-0">
                         {{ item.nama?.charAt(0) || 'A' }}
                     </div>
                     <div class="flex-1 min-w-0">

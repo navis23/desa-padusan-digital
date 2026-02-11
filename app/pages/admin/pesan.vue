@@ -32,7 +32,7 @@
                 ]" @click="openMessage(item)">
                     <div class="flex items-start gap-4">
                         <div :class="[
-                            'w-12 h-12 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 shadow-lg',
+                            'w-12 h-12 rounded-full flex items-center justify-center text-white font-bold shrink-0 shadow-lg',
                             item.is_read ? 'bg-slate-400' : 'bg-linear-to-br from-emerald-400 to-teal-500'
                         ]">
                             {{ item.nama?.charAt(0)?.toUpperCase() || 'W' }}
@@ -47,7 +47,7 @@
                             </div>
                             <div class="text-sm text-slate-500 truncate">{{ item.pesan }}</div>
                         </div>
-                        <div class="text-xs text-slate-400 font-medium flex-shrink-0">{{ formatDate(item.created_at) }}
+                        <div class="text-xs text-slate-400 font-medium shrink-0">{{ formatDate(item.created_at) }}
                         </div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
                 <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="selectedMessage = null"></div>
                 <div
                     class="relative bg-white rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden shadow-2xl flex flex-col">
-                    <div class="flex items-center justify-between p-5 border-b border-slate-100 flex-shrink-0">
+                    <div class="flex items-center justify-between p-5 border-b border-slate-100 shrink-0">
                         <h2 class="text-lg font-bold text-slate-800">Detail Pesan</h2>
                         <button @click="selectedMessage = null" class="p-2 hover:bg-slate-100 rounded-xl transition">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
@@ -116,7 +116,7 @@
                                 {{ selectedMessage.pesan }}</div>
                         </div>
                     </div>
-                    <div class="border-t border-slate-100 p-5 flex gap-3 flex-shrink-0 bg-slate-50">
+                    <div class="border-t border-slate-100 p-5 flex gap-3 shrink-0 bg-slate-50">
                         <a :href="`mailto:${selectedMessage.email}?subject=Re: ${selectedMessage.subjek || 'Pesan Anda'}`"
                             class="flex-1 inline-flex items-center justify-center gap-2 bg-linear-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white py-3.5 rounded-xl font-semibold transition">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"

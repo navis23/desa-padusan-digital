@@ -81,8 +81,16 @@ export const useApbdes = () => {
             getPembiayaan((tahunData as any).id)
         ])
 
+        // Compute realisasi_persen automatically from belanja data
+        const totalBelanjaAnggaran = belanja.reduce((s: number, i: any) => s + (i.anggaran || 0), 0)
+        const totalBelanjaRealisasi = belanja.reduce((s: number, i: any) => s + (i.realisasi || 0), 0)
+        const realisasiPersen = totalBelanjaAnggaran > 0
+            ? Math.round((totalBelanjaRealisasi / totalBelanjaAnggaran) * 100)
+            : 0
+
         return {
             ...(tahunData as any),
+            realisasi_persen: realisasiPersen,
             pendapatan: {
                 pades: pendapatan.filter((p: any) => p.kategori === 'pades'),
                 transfer: pendapatan.filter((p: any) => p.kategori === 'transfer'),

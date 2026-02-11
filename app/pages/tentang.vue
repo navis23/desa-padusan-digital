@@ -47,7 +47,12 @@
                     </div>
                     <div>
                         <h2 class="text-3xl font-bold text-gray-900 mb-6">Sambutan Kepala Desa</h2>
-                        <div class="prose prose-lg text-gray-600">
+                        <div class="prose prose-lg text-gray-600" v-if="sambutan">
+                            <p v-for="(paragraph, i) in sambutan.split('\n').filter((p: string) => p.trim())" :key="i">
+                                {{ paragraph }}
+                            </p>
+                        </div>
+                        <div class="prose prose-lg text-gray-600" v-else>
                             <p>
                                 Assalamu'alaikum Warahmatullahi Wabarakatuh,
                             </p>
@@ -66,7 +71,7 @@
                             </p>
                         </div>
                         <div class="mt-8 pt-6 border-t border-gray-100">
-                            <div class="font-bold text-xl text-gray-900">H. Ahmad Sudrajat, S.Sos</div>
+                            <div class="font-bold text-xl text-gray-900">{{ kepalaDesa }}</div>
                             <div class="text-emerald-600 font-medium">Kepala Desa</div>
                         </div>
                     </div>
@@ -79,7 +84,7 @@
             <div class="container mx-auto px-4">
                 <div class="text-center mb-12">
                     <h2 class="text-3xl font-bold text-gray-900 mb-4">Statistik Kependudukan</h2>
-                    <p class="text-gray-600">Data penduduk desa berdasarkan sensus terbaru</p>
+                    <p class="text-gray-600">Data penduduk desa tahun {{ popYear }}</p>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
                     <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
@@ -93,7 +98,8 @@
                                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ totalPenduduk }}</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ totalPenduduk.toLocaleString('id-ID') }}
+                        </div>
                         <div class="text-gray-500 text-sm">Total Penduduk</div>
                     </div>
                     <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
@@ -106,7 +112,7 @@
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ lakilaki }}</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ lakilaki.toLocaleString('id-ID') }}</div>
                         <div class="text-gray-500 text-sm">Laki-laki</div>
                     </div>
                     <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
@@ -118,7 +124,7 @@
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ perempuan }}</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ perempuan.toLocaleString('id-ID') }}</div>
                         <div class="text-gray-500 text-sm">Perempuan</div>
                     </div>
                     <div class="bg-white rounded-2xl p-6 text-center shadow-sm border border-gray-100">
@@ -130,8 +136,30 @@
                                 <polyline points="9 22 9 12 15 12 15 22"></polyline>
                             </svg>
                         </div>
-                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ kepalaKeluarga }}</div>
+                        <div class="text-3xl font-bold text-gray-900 mb-1">{{ kepalaKeluarga.toLocaleString('id-ID') }}
+                        </div>
                         <div class="text-gray-500 text-sm">Kepala Keluarga</div>
+                    </div>
+                </div>
+
+                <!-- Gender Ratio Bar -->
+                <div v-if="lakilaki && perempuan" class="mt-8 max-w-2xl mx-auto">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <div class="text-center text-sm font-semibold text-gray-600 mb-4">Rasio Gender</div>
+                        <div class="flex h-8 rounded-full overflow-hidden bg-gray-200">
+                            <div class="bg-blue-500 transition-all duration-700 flex items-center justify-center text-white text-sm font-bold"
+                                :style="{ width: genderMalePct + '%' }">
+                                👨 {{ genderMalePct }}%
+                            </div>
+                            <div class="bg-pink-500 transition-all duration-700 flex items-center justify-center text-white text-sm font-bold"
+                                :style="{ width: genderFemalePct + '%' }">
+                                👩 {{ genderFemalePct }}%
+                            </div>
+                        </div>
+                        <div class="flex justify-between mt-3 text-xs text-gray-500">
+                            <span>Laki-laki: {{ lakilaki.toLocaleString('id-ID') }} jiwa</span>
+                            <span>Perempuan: {{ perempuan.toLocaleString('id-ID') }} jiwa</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -170,8 +198,8 @@
                         <ul class="space-y-3 text-gray-600">
                             <li v-for="(item, index) in misi" :key="index" class="flex items-start gap-3">
                                 <span
-                                    class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">{{
-                                    index + 1 }}</span>
+                                    class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">{{
+                                        index + 1 }}</span>
                                 {{ item }}
                             </li>
                         </ul>
@@ -217,16 +245,32 @@ useSeoMeta({
 // Use cached composables for database data
 const { data: cachedInfo, fetch: fetchInfo } = useCachedVillageInfo()
 const { data: cachedOfficials, fetch: fetchOfficials } = useCachedOfficials()
+const { getPopulationStats } = useVillage()
 
 // Fetch data on mount (will use cache if available)
 const villageInfo = ref<Record<string, string>>({})
 const officials = ref<Array<{ nama: string; jabatan: string; foto_url?: string }>>([])
 const loading = ref(true)
 
+// Population stats from dedicated table
+const popYear = ref(new Date().getFullYear())
+const totalPenduduk = ref(0)
+const lakilaki = ref(0)
+const perempuan = ref(0)
+const kepalaKeluarga = ref(0)
+
+const genderMalePct = computed(() => {
+    const total = lakilaki.value + perempuan.value
+    if (!total) return 50
+    return Math.round((lakilaki.value / total) * 100)
+})
+const genderFemalePct = computed(() => 100 - genderMalePct.value)
+
 onMounted(async () => {
-    const [info, officialsData] = await Promise.all([
+    const [info, officialsData, popStats] = await Promise.all([
         fetchInfo(),
-        fetchOfficials()
+        fetchOfficials(),
+        getPopulationStats()
     ])
 
     villageInfo.value = info || {}
@@ -235,6 +279,16 @@ onMounted(async () => {
         jabatan: o.jabatan,
         foto_url: o.foto_url
     }))
+
+    // Populate from desaweb_statistik_penduduk
+    if (popStats) {
+        popYear.value = (popStats as any).tahun || new Date().getFullYear()
+        totalPenduduk.value = (popStats as any).total_penduduk || 0
+        lakilaki.value = (popStats as any).laki_laki || 0
+        perempuan.value = (popStats as any).perempuan || 0
+        kepalaKeluarga.value = (popStats as any).kepala_keluarga || 0
+    }
+
     loading.value = false
 })
 
@@ -254,10 +308,4 @@ const misi = computed(() => {
 
 const sambutan = computed(() => villageInfo.value.sambutan || '')
 const kepalaDesa = computed(() => villageInfo.value.kepala_desa || 'Kepala Desa')
-
-// Population stats
-const totalPenduduk = computed(() => villageInfo.value.jumlah_penduduk || '4,523')
-const lakilaki = computed(() => villageInfo.value.jumlah_laki || '2,287')
-const perempuan = computed(() => villageInfo.value.jumlah_perempuan || '2,236')
-const kepalaKeluarga = computed(() => villageInfo.value.jumlah_kk || '1,245')
 </script>

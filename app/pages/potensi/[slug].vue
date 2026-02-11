@@ -41,7 +41,14 @@
             <!-- Hero Section -->
             <section class="relative pt-28 pb-20 overflow-hidden">
                 <!-- Dynamic Background -->
-                <div :class="['absolute inset-0 bg-linear-to-br', potensi.gradient_class]"></div>
+                <div v-if="potensi.image_url" class="absolute inset-0">
+                    <img :src="potensi.image_url" :alt="potensi.title" class="w-full h-full object-cover opacity-40"
+                        @error="onImgError" />
+                    <div
+                        class="absolute inset-0 bg-gradient-to-br from-gray-900/80 to-emerald-900/80 mix-blend-multiply">
+                    </div>
+                </div>
+                <div v-else :class="['absolute inset-0 bg-linear-to-br', potensi.gradient_class]"></div>
                 <div class="absolute inset-0 bg-black/30"></div>
 
                 <!-- Pattern Overlay -->
@@ -167,14 +174,13 @@
             <section class="py-20 bg-white">
                 <div class="container mx-auto px-4">
                     <div class="max-w-4xl mx-auto">
-                        <div
-                            :class="['rounded-3xl p-10 md:p-14 text-center bg-linear-to-br', potensi.gradient_class]">
+                        <div :class="['rounded-3xl p-10 md:p-14 text-center bg-linear-to-br', potensi.gradient_class]">
                             <div class="max-w-2xl mx-auto">
                                 <h3 class="text-3xl md:text-4xl font-bold text-white mb-4 drop-shadow-lg">Tertarik untuk
                                     Mengunjungi?</h3>
                                 <p class="text-white/90 text-lg mb-8">
                                     Hubungi kami untuk informasi lebih lanjut atau kunjungi langsung lokasi {{
-                                    potensi.title }}.
+                                        potensi.title }}.
                                 </p>
                                 <div class="flex flex-wrap justify-center gap-4">
                                     <NuxtLink to="/kontak"
@@ -319,4 +325,10 @@ useSeoMeta({
     title: () => potensi.value ? `${potensi.value.title} - Potensi Desa` : 'Potensi Tidak Ditemukan',
     description: () => potensi.value?.description || ''
 })
+// Image error handler
+const onImgError = (e: Event) => {
+    const target = e.target as HTMLImageElement
+    target.style.display = 'none'
+    // Fallback logic handled by v-if/v-else structure or could be added here to force gradient
+}
 </script>
